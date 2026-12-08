@@ -1,0 +1,68 @@
+Icarus Verilog version 11.0 (stable) ()
+Independent replay under Ubuntu/WSL, verification 2026-12-08.
+
+results_mnist/base/fc_dense
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+results_mnist/p80/fc_dense
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+results_mnist/p80/fc_csr
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 599 cycles/vector
+
+results_mnist/p85/fc_dense
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+results_mnist/p85/fc_csr
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 510 cycles/vector
+
+results_mnist/p90/fc_dense
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+results_mnist/p90/fc_csr
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 430 cycles/vector
+
+results_mnist/p90/fc_csr2_fixed
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 295 cycles/vector
+
+results_mnist/p90/fc_csr2_balanced
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 291 cycles/vector
+
+results_mnist/s90/fc_dense
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+results_mnist/s90/fc_csr
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 287 cycles/vector
+
+results_mnist/s90/fc_csr2_fixed
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 220 cycles/vector
+
+results_mnist/s90/fc_csr2_balanced
+iverilog exit status: 0
+vvp exit status: 0
+Verilog: 28 vectors passed, 220 cycles/vector
+

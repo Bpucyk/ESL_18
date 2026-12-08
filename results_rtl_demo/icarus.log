@@ -1,0 +1,20 @@
+Icarus Verilog 13.0, independent replay of generated RTL
+The local Windows iverilog process exited with 0xc0000005 after writing each complete VVP file.
+Each VVP process then returned exit code 0 and verified the 28 vectors.
+
+dense
+compile exit=-1073741819
+Verilog: 28 vectors passed, 1438 cycles/vector
+
+csr
+compile exit=-1073741819
+Verilog: 28 vectors passed, 352 cycles/vector
+
+csr2_fixed
+compile exit=-1073741819
+Verilog: 28 vectors passed, 340 cycles/vector
+
+csr2_balanced
+compile exit=-1073741819
+Verilog: 28 vectors passed, 252 cycles/vector
+

@@ -1,0 +1,11 @@
+.venv/
+.tools/
+data/
+__pycache__/
+*.vvp
+*.vcd
+/docs/.build/
+/results/
+/results_mnist_repeat/
+/results_demo_repeat/
+/ESL_18_raport.pdf

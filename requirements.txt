@@ -1,0 +1,5 @@
+torch==2.8.0
+numpy>=1.26,<3
+myhdl==0.11.52
+matplotlib==3.10.3
+yowasp-yosys==0.71.0.0.post1285

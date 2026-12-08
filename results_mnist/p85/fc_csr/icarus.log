@@ -1,0 +1,3 @@
+iverilog exit status: 3221225477
+Verilog: 28 vectors passed, 510 cycles/vector
+tb_fc.v:58: $finish called at 143091000 (1ps)

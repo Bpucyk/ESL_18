@@ -1,0 +1,63 @@
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+   "invocation": "stat -json -tech xilinx ",
+   "modules": {
+      "\\fc_csr": {
+         "num_wires":         516,
+         "num_wire_bits":     1057,
+         "num_pub_wires":     17,
+         "num_pub_wire_bits": 172,
+         "num_ports":         7,
+         "num_port_bits":     45,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         464,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "CARRY4": 14,
+            "DSP48E1": 1,
+            "FDRE": 132,
+            "FDSE": 6,
+            "INV": 3,
+            "LUT2": 63,
+            "LUT3": 60,
+            "LUT4": 38,
+            "LUT5": 61,
+            "LUT6": 72,
+            "MUXF7": 8,
+            "RAM64M": 6
+         },
+         "estimated_num_lc": 231
+      }
+   },
+      "design": {
+         "num_wires":         516,
+         "num_wire_bits":     1057,
+         "num_pub_wires":     17,
+         "num_pub_wire_bits": 172,
+         "num_ports":         7,
+         "num_port_bits":     45,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         464,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "CARRY4": 14,
+            "DSP48E1": 1,
+            "FDRE": 132,
+            "FDSE": 6,
+            "INV": 3,
+            "LUT2": 63,
+            "LUT3": 60,
+            "LUT4": 38,
+            "LUT5": 61,
+            "LUT6": 72,
+            "MUXF7": 8,
+            "RAM64M": 6
+         },
+         "estimated_num_lc": 231
+      }
+}
+

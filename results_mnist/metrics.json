@@ -1,0 +1,436 @@
+{
+  "settings": {
+    "dataset": "MNIST",
+    "architecture": [
+      784,
+      128,
+      10
+    ],
+    "seed": 42,
+    "epochs": 8,
+    "finetune_epochs": 3,
+    "train_samples": 60000,
+    "test_samples": 10000,
+    "python": "3.12.14",
+    "torch": "2.8.0+cpu",
+    "myhdl": "0.11.52",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "torch_cpu_threads": 1,
+    "benchmark_min_seconds": 0.3
+  },
+  "models": [
+    {
+      "variant": "base",
+      "prune_pct": 0,
+      "method": "baseline",
+      "accuracy_after_pruning_pct": 97.97000288963318,
+      "accuracy_fp32_pct": 97.97000288963318,
+      "accuracy_int8_fc_pct": 97.94999957084656,
+      "nonzero_model_fp32": 101632,
+      "model_weights": 101632,
+      "nonzero_fc_fp32": 1280,
+      "nonzero_fc_int8": 1253,
+      "fc_weights": 1280,
+      "zero_model_fp32_pct": 0.0,
+      "zero_fc_int8_pct": 2.109375000000002,
+      "active_hidden_units": 128,
+      "model_tensor_bytes": 407080,
+      "model_file_bytes": 409309,
+      "cpu": [
+        {
+          "batch": 1,
+          "layout": "dense",
+          "median_us": 39.91099991253577
+        },
+        {
+          "batch": 128,
+          "layout": "dense",
+          "median_us": 408.0499988049269
+        }
+      ],
+      "rtl": [
+        {
+          "layout": "dense",
+          "mac_units": 1,
+          "cycles": 1438,
+          "macs": 1280,
+          "coefficient_bits": 10560,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "1310",
+          "lut": 136,
+          "ff": 124,
+          "dsp": 1,
+          "bram": 1,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        }
+      ]
+    },
+    {
+      "variant": "p80",
+      "prune_pct": 80,
+      "method": "unstructured",
+      "accuracy_after_pruning_pct": 86.14000082015991,
+      "accuracy_fp32_pct": 97.71000146865845,
+      "accuracy_int8_fc_pct": 97.71999716758728,
+      "nonzero_model_fp32": 20326,
+      "model_weights": 101632,
+      "nonzero_fc_fp32": 441,
+      "nonzero_fc_int8": 441,
+      "fc_weights": 1280,
+      "zero_model_fp32_pct": 80.0003935768262,
+      "zero_fc_int8_pct": 65.546875,
+      "active_hidden_units": 118,
+      "model_tensor_bytes": 122347,
+      "model_file_bytes": 125453,
+      "cpu": [
+        {
+          "batch": 1,
+          "layout": "dense",
+          "median_us": 40.43950000777841
+        },
+        {
+          "batch": 1,
+          "layout": "csr",
+          "median_us": 83.86000001337379
+        },
+        {
+          "batch": 128,
+          "layout": "dense",
+          "median_us": 383.47000008798204
+        },
+        {
+          "batch": 128,
+          "layout": "csr",
+          "median_us": 567.4400003044866
+        }
+      ],
+      "rtl": [
+        {
+          "layout": "dense",
+          "mac_units": 1,
+          "cycles": 1438,
+          "macs": 1280,
+          "coefficient_bits": 10560,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "1310",
+          "lut": 135,
+          "ff": 124,
+          "dsp": 1,
+          "bram": 1,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr",
+          "mac_units": 1,
+          "cycles": 599,
+          "macs": 441,
+          "coefficient_bits": 7034,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "471",
+          "lut": 754,
+          "ff": 139,
+          "dsp": 1,
+          "bram": 0,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        }
+      ]
+    },
+    {
+      "variant": "p85",
+      "prune_pct": 85,
+      "method": "unstructured",
+      "accuracy_after_pruning_pct": 77.7999997138977,
+      "accuracy_fp32_pct": 97.32999801635742,
+      "accuracy_int8_fc_pct": 97.32999801635742,
+      "nonzero_model_fp32": 15245,
+      "model_weights": 101632,
+      "nonzero_fc_fp32": 352,
+      "nonzero_fc_int8": 352,
+      "fc_weights": 1280,
+      "zero_model_fp32_pct": 84.9998032115869,
+      "zero_fc_int8_pct": 72.5,
+      "active_hidden_units": 118,
+      "model_tensor_bytes": 91950,
+      "model_file_bytes": 95053,
+      "cpu": [
+        {
+          "batch": 1,
+          "layout": "dense",
+          "median_us": 41.31950001465157
+        },
+        {
+          "batch": 1,
+          "layout": "csr",
+          "median_us": 76.4214999799151
+        },
+        {
+          "batch": 128,
+          "layout": "dense",
+          "median_us": 398.9100005128421
+        },
+        {
+          "batch": 128,
+          "layout": "csr",
+          "median_us": 429.590001294855
+        }
+      ],
+      "rtl": [
+        {
+          "layout": "dense",
+          "mac_units": 1,
+          "cycles": 1438,
+          "macs": 1280,
+          "coefficient_bits": 10560,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "1310",
+          "lut": 136,
+          "ff": 125,
+          "dsp": 1,
+          "bram": 1,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr",
+          "mac_units": 1,
+          "cycles": 510,
+          "macs": 352,
+          "coefficient_bits": 5699,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "382",
+          "lut": 547,
+          "ff": 140,
+          "dsp": 1,
+          "bram": 0,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        }
+      ]
+    },
+    {
+      "variant": "p90",
+      "prune_pct": 90,
+      "method": "unstructured",
+      "accuracy_after_pruning_pct": 56.220000982284546,
+      "accuracy_fp32_pct": 96.28000259399414,
+      "accuracy_int8_fc_pct": 96.29999995231628,
+      "nonzero_model_fp32": 10163,
+      "model_weights": 101632,
+      "nonzero_fc_fp32": 272,
+      "nonzero_fc_int8": 272,
+      "fc_weights": 1280,
+      "zero_model_fp32_pct": 90.0001967884131,
+      "zero_fc_int8_pct": 78.75,
+      "active_hidden_units": 118,
+      "model_tensor_bytes": 61538,
+      "model_file_bytes": 64717,
+      "cpu": [
+        {
+          "batch": 1,
+          "layout": "dense",
+          "median_us": 39.312500011874356
+        },
+        {
+          "batch": 1,
+          "layout": "csr",
+          "median_us": 82.3070000478765
+        },
+        {
+          "batch": 128,
+          "layout": "dense",
+          "median_us": 385.5699993437156
+        },
+        {
+          "batch": 128,
+          "layout": "csr",
+          "median_us": 345.1700002187863
+        }
+      ],
+      "rtl": [
+        {
+          "layout": "dense",
+          "mac_units": 1,
+          "cycles": 1438,
+          "macs": 1280,
+          "coefficient_bits": 10560,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "1310",
+          "lut": 138,
+          "ff": 124,
+          "dsp": 1,
+          "bram": 1,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr",
+          "mac_units": 1,
+          "cycles": 430,
+          "macs": 272,
+          "coefficient_bits": 4499,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "302",
+          "lut": 448,
+          "ff": 139,
+          "dsp": 1,
+          "bram": 0,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr2_fixed",
+          "mac_units": 2,
+          "cycles": 295,
+          "macs": 272,
+          "coefficient_bits": 4496,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "155/147",
+          "rows_per_bank": "0,1,2,3,4 | 5,6,7,8,9",
+          "lut": 596,
+          "ff": 617,
+          "dsp": 2,
+          "bram": 0,
+          "distributed_ram": 12,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr2_balanced",
+          "mac_units": 2,
+          "cycles": 291,
+          "macs": 272,
+          "coefficient_bits": 4496,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "151/151",
+          "rows_per_bank": "0,2,3,4,9 | 1,5,6,7,8",
+          "lut": 618,
+          "ff": 617,
+          "dsp": 2,
+          "bram": 0,
+          "distributed_ram": 12,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        }
+      ]
+    },
+    {
+      "variant": "s90",
+      "prune_pct": 90,
+      "method": "structured",
+      "accuracy_after_pruning_pct": 44.15000081062317,
+      "accuracy_fp32_pct": 91.93999767303467,
+      "accuracy_int8_fc_pct": 91.93999767303467,
+      "nonzero_model_fp32": 10322,
+      "model_weights": 101632,
+      "nonzero_fc_fp32": 130,
+      "nonzero_fc_int8": 129,
+      "fc_weights": 1280,
+      "zero_model_fp32_pct": 89.84375,
+      "zero_fc_int8_pct": 89.921875,
+      "active_hidden_units": 13,
+      "model_tensor_bytes": 62634,
+      "model_file_bytes": 65805,
+      "cpu": [
+        {
+          "batch": 1,
+          "layout": "dense",
+          "median_us": 38.35700001218356
+        },
+        {
+          "batch": 1,
+          "layout": "csr",
+          "median_us": 67.00350000755861
+        },
+        {
+          "batch": 128,
+          "layout": "dense",
+          "median_us": 421.3499996694736
+        },
+        {
+          "batch": 128,
+          "layout": "csr",
+          "median_us": 347.74500018102117
+        }
+      ],
+      "rtl": [
+        {
+          "layout": "dense",
+          "mac_units": 1,
+          "cycles": 1438,
+          "macs": 1280,
+          "coefficient_bits": 10560,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "1310",
+          "lut": 135,
+          "ff": 125,
+          "dsp": 1,
+          "bram": 1,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr",
+          "mac_units": 1,
+          "cycles": 287,
+          "macs": 129,
+          "coefficient_bits": 2343,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "159",
+          "lut": 235,
+          "ff": 138,
+          "dsp": 1,
+          "bram": 0,
+          "distributed_ram": 6,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr2_fixed",
+          "mac_units": 2,
+          "cycles": 220,
+          "macs": 129,
+          "coefficient_bits": 2339,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "79/80",
+          "rows_per_bank": "0,1,2,3,4 | 5,6,7,8,9",
+          "lut": 471,
+          "ff": 615,
+          "dsp": 2,
+          "bram": 0,
+          "distributed_ram": 12,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        },
+        {
+          "layout": "csr2_balanced",
+          "mac_units": 2,
+          "cycles": 220,
+          "macs": 129,
+          "coefficient_bits": 2339,
+          "vectors_verified": 28,
+          "verilog_verified": true,
+          "cycles_per_bank": "80/79",
+          "rows_per_bank": "0,2,5,7,9 | 1,3,4,6,8",
+          "lut": 480,
+          "ff": 615,
+          "dsp": 2,
+          "bram": 0,
+          "distributed_ram": 12,
+          "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+        }
+      ]
+    }
+  ]
+}

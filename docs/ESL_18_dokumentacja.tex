@@ -1,0 +1,218 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,tikz,caption}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\hypersetup{
+  pdftitle={Przycinanie sieci i rzadka warstwa w pełni połączona},
+  pdfauthor={Błażej Pucyk, Konrad Segełyn, Sebastian Weremko},
+  pdfsubject={Sprawozdanie projektowe ESL, temat 18}
+}
+
+\begin{document}
+
+\noindent\textbf{ESL \quad Projekt 18 \quad Grupa 2}
+
+\medskip
+\noindent{\LARGE\bfseries Przycinanie sieci i rzadka warstwa\\[1mm]
+w pełni połączona\par}
+\medskip
+\noindent Błażej Pucyk, Konrad Segełyn, Sebastian Weremko
+
+\section{Cel projektu}
+Sprawdziliśmy, jak zerowanie wag wpływa na trafność rozpoznawania cyfr
+oraz ile cykli i pamięci można zaoszczędzić, pomijając zera w obliczeniach.
+Trafność, rozmiar modelu i czas inferencji CPU zmierzono dla całej sieci.
+W MyHDL zaimplementowano jej ostatnią warstwę \(128 \to 10\).
+
+\section{Trening i przycinanie}
+Klasyfikator przyjmuje obraz \(28 \times 28\), spłaszcza go do 784 liczb
+i skaluje piksele do przedziału \([0,1]\). Następnie oblicza 128 aktywacji
+warstwy ukrytej z funkcją ReLU i 10 wyników odpowiadających cyfrom.
+Użyto 60\,000 obrazów uczących i 10\,000 testowych ze zbioru MNIST~\cite{mnist,keras}.
+
+Model bazowy trenowano przez 8 epok algorytmem Adam, z partią 256 obrazów
+i współczynnikiem uczenia 0,004. W wariantach \texttt{p80}, \texttt{p85}
+i \texttt{p90} zerowano odpowiednio 80\%, 85\% i 90\% wag obu warstw
+o najmniejszej wartości bezwzględnej. W \texttt{s90} usuwano około 90\%
+neuronów ukrytych według normy \(L_2\) ich wag. Razem z neuronem zerowano
+jego bias i odpowiadającą mu kolumnę ostatniej warstwy. Po przycięciu
+każdy model dostrajano przez 3 epoki z aktywną maską i współczynnikiem
+uczenia 0,001. Ziarno losowe wynosiło 42~\cite{prune}.
+Procent w nazwie \texttt{p90} dotyczy obu warstw łącznie.
+W samej warstwie końcowej po kwantyzacji jest 78,75\% zer.
+W modelu bazowym 2,11\% wag tej warstwy wyzerowało się przy kwantyzacji.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Wyniki klasyfikacji MNIST. Rozmiar dotyczy pliku
+    z wagami FP32, w wariantach przycinanych zapisanymi w CSR.}
+  \label{tab:models}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Trafność [\%]} & \\
+    \cmidrule(lr){3-5}
+    Model & Zera w FC INT8 [\%] & Po cięciu & Po dostrojeniu & FC INT8 & Plik [KiB] \\
+    \midrule
+    \texttt{base} & 2,11  & 97,97 & 97,97 & 97,95 & 399,7 \\
+    \texttt{p80}  & 65,55 & 86,14 & 97,71 & 97,72 & 122,5 \\
+    \texttt{p85}  & 72,50 & 77,80 & 97,33 & 97,33 & 92,8  \\
+    \texttt{p90}  & 78,75 & 56,22 & 96,28 & 96,30 & 63,2  \\
+    \texttt{s90}  & 89,92 & 44,15 & 91,94 & 91,94 & 64,3  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Po dostrojeniu \texttt{p90} osiągnął 96,28\% trafności i zajmował
+około 6,3 raza mniej miejsca niż model bazowy. Wariant \texttt{s90}
+miał więcej zer w ostatniej warstwie, ale osiągnął 91,94\% trafności.
+Kwantyzacja ostatniej warstwy zmieniła trafność o najwyżej 0,02 punktu
+procentowego (tab.~\ref{tab:models}).
+
+\paragraph{Pomiar na CPU.}
+Mierzono medianę czasu wywołania całej sieci w FP32 na jednym wątku,
+z wagami już w pamięci. Dla \texttt{p90} wariant gęsty i CSR osiągnęły
+odpowiednio 39,31 i 82,31~\(\mu\)s dla jednego obrazu oraz
+385,57 i 345,17~\(\mu\)s dla partii 128 obrazów.
+
+\clearpage
+\section{Realizacja ostatniej warstwy}
+Wagi i aktywacje zapisano jako INT8, a bias i wynik jako INT32.
+Skalę aktywacji wyznaczono na danych uczących. Bias podzielono przez
+iloczyn skali aktywacji i skali wag, a następnie zaokrąglono.
+Dla każdej klasy \(j\) moduł dodaje bias do sumy iloczynów.
+Cyfrę wyznacza indeks największego wyniku:
+\[
+  y_j = b_j + \sum_{i=0}^{127} w_{ji} x_i,\qquad j=0,\ldots,9 .
+\]
+
+\paragraph{Wersja gęsta i CSR.}
+Wersja gęsta przetwarza wszystkie 1280 wag. CSR (Compressed Sparse Row) przechowuje tylko
+wagi niezerowe, ich numery kolumn i wskaźniki granic wierszy.
+Pusty wiersz daje na wyjściu sam bias. Tor MAC to mnożnik
+z akumulatorem, który sumuje iloczyny dla kolejnych wag.
+
+\paragraph{Dwa tory CSR.}
+Każdy tor dostaje ten sam wektor wejściowy i liczy wyniki dla
+przypisanych klas. W podziale stałym są to klasy 0--4 i 5--9.
+W podziale równoważonym zaczynano od wierszy wymagających najwięcej
+cykli. Każdy kolejny wiersz trafiał do mniej obciążonego toru. Po zakończeniu pracy obu
+torów moduł wysyła wyniki w kolejności klas (rys.~\ref{fig:csr}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    block/.style={draw,inner sep=5pt,minimum width=25mm,minimum height=9mm,
+      align=center,font=\small},
+    flow/.style={-{Stealth[length=2mm]}}
+  ]
+    \node[block] (input) {128 aktywacji\\INT8};
+    \node[block,above right=4mm and 12mm of input] (a) {Tor CSR A};
+    \node[block,below right=4mm and 12mm of input] (b) {Tor CSR B};
+    \node[block,right=49mm of input] (merge) {Kolejność\\klas 0--9};
+    \node[block,right=8mm of merge] (output) {10 wyników\\INT32};
+    \coordinate (fork) at ([xshift=4mm]input.east);
+    \coordinate (join) at ([xshift=-4mm]merge.west);
+    \draw (input.east) -- (fork);
+    \draw[flow] (fork) |- (a.west);
+    \draw[flow] (fork) |- (b.west);
+    \draw (a.east) -| (join);
+    \draw (b.east) -| (join);
+    \draw[flow] (join) -- (merge.west);
+    \draw[flow] (merge) -- (output);
+  \end{tikzpicture}
+  \caption{Przepływ danych w wariancie z dwoma torami CSR.}
+  \label{fig:csr}
+\end{figure}
+
+\section{Testy i synteza}
+Dla każdej realizacji z wagami MNIST porównano bit w bit 10 wyjść
+z referencją w Pythonie dla 24 przykładów i 4 wektorów granicznych.
+Test obejmował także wektor zerowy, skrajne wartości INT8
+oraz przerwę w podawaniu danych. Wykonano symulację MyHDL~\cite{myhdl}
+oraz symulację wygenerowanego Verilogu w Icarus Verilog.
+Trafność na 10\,000 obrazów wyznaczono w Pythonie.
+
+Liczba cykli obejmuje odbiór 128 aktywacji i wysłanie dziesiątego wyniku
+przy ciągłym wejściu. Pusty takt wprowadzony w teście jest odjęty.
+Zużycie LUT, FF, DSP i BRAM odczytano po syntezie Yosys 0.71 dla rodziny
+Xilinx 7 Series~\cite{yosys}.
+
+\paragraph{Macierz kontrolna.}
+Demonstrator miał 195 niezerowych wag rozłożonych nierówno między
+wierszami, w tym jeden pusty wiersz. Gęsta realizacja potrzebowała
+1438 cykli, pojedynczy tor CSR 352, a dwa tory potrzebowały 340 cykli
+przy podziale stałym i 252 przy równoważeniu.
+
+\clearpage
+\section{Wyniki sprzętowe i wnioski}
+Dla \texttt{p90} jeden tor CSR skrócił latencję z 1438 do 430 cykli.
+Dwa równoważone tory osiągnęły 291 cykli, przy 618 LUT i dwóch DSP
+(tab.~\ref{tab:rtl}, rys.~\ref{fig:compare}). W \texttt{s90} oba
+warianty podziału dały 220 cykli. Zysk z równoważenia zależy więc
+od tego, jak niezerowe wagi rozkładają się między wierszami.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Latencja i zasoby RTL dla dwóch modeli MNIST.
+    Bity oznaczają logiczny zapis wag, biasu i indeksów CSR.}
+  \label{tab:rtl}
+  \small
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Model & Implementacja & Cykle & Bity & LUT & FF & DSP & BRAM \\
+    \midrule
+    \texttt{p90} & Gęsta & 1438 & 10\,560 & 138 & 124 & 1 & 1 \\
+    & CSR, 1 tor & 430 & 4499 & 448 & 139 & 1 & 0 \\
+    & CSR, 2 tory, podział stały & 295 & 4496 & 596 & 617 & 2 & 0 \\
+    & CSR, 2 tory, równoważenie & 291 & 4496 & 618 & 617 & 2 & 0 \\
+    \addlinespace
+    \texttt{s90} & Gęsta & 1438 & 10\,560 & 135 & 125 & 1 & 1 \\
+    & CSR, 1 tor & 287 & 2343 & 235 & 138 & 1 & 0 \\
+    & CSR, 2 tory, podział stały & 220 & 2339 & 471 & 615 & 2 & 0 \\
+    & CSR, 2 tory, równoważenie & 220 & 2339 & 480 & 615 & 2 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/porownanie_rtl.pdf}
+  \caption{Liczba cykli i LUT dla tej samej macierzy wag modelu \texttt{p90}.}
+  \label{fig:compare}
+\end{figure}
+
+Przycinanie pojedynczych wag pozwoliło zmniejszyć plik modelu
+przy mniejszym spadku trafności niż usuwanie całych neuronów.
+W sprzęcie CSR zmniejszył liczbę cykli i koszt zapisu współczynników.
+Układ z dwoma torami uzyskał najniższą latencję kosztem dodatkowej logiki.
+
+\paragraph{Odtworzenie wyników.}
+Polecenia i zależności opisano w \path{README.md}. Tabele, wagi modeli
+i pliki do symulacji są w \path{results_mnist/} i \path{results_rtl_demo/}.
+Zapisane pomiary wykonano w Pythonie 3.12.14 z PyTorch 2.8.0+cpu i MyHDL 0.11.52.
+
+\begin{thebibliography}{9}
+  \small
+  \bibitem{mnist}
+  Y. LeCun i in., \textit{Gradient-Based Learning Applied to Document Recognition},
+  Proceedings of the IEEE, 86(11), 2278--2324, 1998.
+  \href{https://doi.org/10.1109/5.726791}{DOI 10.1109/5.726791}.
+  \bibitem{keras}
+  Keras, \href{https://keras.io/api/datasets/mnist/}{\textit{MNIST digits classification dataset}}.
+  \bibitem{prune}
+  PyTorch, \href{https://docs.pytorch.org/tutorials/intermediate/pruning_tutorial.html}{\textit{Pruning Tutorial}}.
+  \bibitem{myhdl}
+  MyHDL, \href{https://docs.myhdl.org/en/stable/manual/conversion.html}{\textit{Conversion to Verilog and VHDL}}.
+  \bibitem{yosys}
+  YosysHQ, \href{https://github.com/YosysHQ/yosys/blob/b4c586fd3/techlibs/xilinx/synth_xilinx.cc}{\textit{Implementacja polecenia synth\_xilinx}}.
+\end{thebibliography}
+
+\end{document}
